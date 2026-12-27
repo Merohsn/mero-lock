@@ -5,9 +5,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
+import android.widget.Button
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.RadioButton
@@ -16,6 +15,7 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class SettingsActivity : AppCompatActivity() {
@@ -38,13 +38,12 @@ class SettingsActivity : AppCompatActivity() {
 
         root.addView(Ui.heading(this, getString(R.string.theme)))
         val themes = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
-        val labels = listOf(
+        listOf(
             R.string.theme_system,
             R.string.theme_light,
             R.string.theme_dark,
             R.string.theme_amoled,
-        )
-        labels.forEachIndexed { index, label ->
+        ).forEachIndexed { index, label ->
             val radio = RadioButton(this).apply {
                 id = View.generateViewId()
                 text = getString(label)
@@ -66,49 +65,19 @@ class SettingsActivity : AppCompatActivity() {
         root.addView(accentGrid())
 
         root.addView(Ui.heading(this, getString(R.string.locking)))
-        val lockCard = Ui.column(this)
-        val accessibilityOn = LockAccessibilityService.isEnabled(this)
-        lockCard.addView(Ui.body(this, getString(
-            if (accessibilityOn) R.string.accessibility_on else R.string.accessibility_off,
-        )))
-        lockCard.addView(Ui.body(this, getString(R.string.accessibility_why)))
-        lockCard.addView(android.widget.Button(this).apply {
-            text = getString(R.string.open_accessibility)
-            setOnClickListener {
-                startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            }
-        })
-        root.addView(Ui.card(this, lockCard))
-
-        val adminCard = Ui.column(this)
-        adminCard.addView(Ui.body(this, getString(
-            if (Locker.isAdminActive(this)) R.string.admin_fallback_on else R.string.admin_fallback_off,
-        )))
-        adminCard.addView(Ui.body(this, getString(R.string.admin_fallback_why)))
-        adminCard.addView(android.widget.Button(this).apply {
-            text = getString(if (Locker.isAdminActive(this@SettingsActivity)) R.string.admin_manage else R.string.admin_enable)
-            setOnClickListener {
-                if (Locker.isAdminActive(this@SettingsActivity)) {
-                    startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
-                } else {
-                    startActivity(Locker.adminIntent(this@SettingsActivity))
-                }
-            }
-        })
-        root.addView(Ui.card(this, adminCard))
+        root.addView(accessibilityCard())
 
         root.addView(Ui.heading(this, getString(R.string.bubble)))
-        val bubbleSwitch = Switch(this).apply {
+        val bubbleCard = Ui.column(this)
+        bubbleCard.addView(Switch(this).apply {
             text = getString(R.string.bubble_switch)
-            isChecked = prefs.bubbleEnabled
             setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
+            isChecked = prefs.bubbleEnabled
             setOnCheckedChangeListener { _, checked ->
                 prefs.bubbleEnabled = checked
                 BubbleService.setRunning(this@SettingsActivity, checked)
             }
-        }
-        val bubbleCard = Ui.column(this)
-        bubbleCard.addView(bubbleSwitch)
+        })
         bubbleCard.addView(slider(R.string.bubble_size, 36, 88, prefs.bubbleSizeDp) { size ->
             prefs.bubbleSizeDp = size
             restartBubble()
@@ -117,22 +86,62 @@ class SettingsActivity : AppCompatActivity() {
             prefs.bubbleOpacity = opacity
             restartBubble()
         })
-        bubbleCard.addView(slider(R.string.bubble_confirm, 0, 1500, prefs.confirmDelayMs) {
-            prefs.confirmDelayMs = it
+        bubbleCard.addView(slider(R.string.bubble_confirm, 0, 1500, prefs.confirmDelayMs) { delay ->
+            prefs.confirmDelayMs = delay
         })
         root.addView(Ui.card(this, bubbleCard))
 
         root.addView(Ui.heading(this, getString(R.string.about)))
         val about = Ui.column(this)
         about.addView(Ui.body(this, getString(R.string.developer)))
-        val email = Ui.body(this, getString(R.string.contact_email)).apply {
+        about.addView(Ui.body(this, getString(R.string.contact_email)).apply {
             setOnClickListener {
                 startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:amrhassan23@yahoo.com")))
             }
-        }
-        about.addView(email)
+        })
         about.addView(Ui.body(this, getString(R.string.contact_handle)))
         root.addView(Ui.card(this, about))
+
+        root.addView(Ui.heading(this, getString(R.string.turn_off_all)))
+        val offCard = Ui.column(this)
+        offCard.addView(Ui.body(this, getString(R.string.turn_off_all_why)))
+        offCard.addView(Button(this).apply {
+            text = getString(R.string.turn_off_all)
+            setOnClickListener {
+                BubbleService.setRunning(this@SettingsActivity, false)
+                LockAccessibilityService.shutdown()
+                prefs.clearAll()
+                Toast.makeText(this@SettingsActivity, R.string.turned_off, Toast.LENGTH_LONG).show()
+                finish()
+            }
+        })
+        root.addView(Ui.card(this, offCard))
+    }
+
+    private fun accessibilityCard(): LinearLayout {
+        val card = Ui.column(this)
+        val on = LockAccessibilityService.isEnabled(this)
+        card.addView(Ui.body(this, getString(if (on) R.string.accessibility_on else R.string.accessibility_off)))
+        card.addView(Ui.body(this, getString(R.string.accessibility_why)))
+        if (!on) {
+            card.addView(Ui.body(this, getString(R.string.samsung_steps)))
+            card.addView(Button(this).apply {
+                text = getString(R.string.open_app_info)
+                setOnClickListener { startActivity(Locker.appInfoIntent(this@SettingsActivity)) }
+            })
+        }
+        card.addView(Button(this).apply {
+            text = getString(R.string.open_accessibility)
+            setOnClickListener { startActivity(Locker.accessibilityIntent()) }
+        })
+        if (!Locker.isDeviceSecure(this)) {
+            card.addView(Ui.body(this, getString(R.string.no_secure_lock)))
+            card.addView(Button(this).apply {
+                text = getString(R.string.open_screen_lock)
+                setOnClickListener { startActivity(Locker.screenLockIntent()) }
+            })
+        }
+        return card
     }
 
     private fun restartBubble() {
@@ -144,26 +153,31 @@ class SettingsActivity : AppCompatActivity() {
     private fun accentGrid(): GridLayout {
         val grid = GridLayout(this).apply { columnCount = 6 }
         Palette.colors.forEachIndexed { index, color ->
-            val swatch = View(this).apply {
+            grid.addView(View(this).apply {
                 val size = Ui.dp(this@SettingsActivity, 40)
                 layoutParams = GridLayout.LayoutParams().apply {
                     width = size
                     height = size
-                    setMargins(Ui.dp(this@SettingsActivity, 6), Ui.dp(this@SettingsActivity, 6), Ui.dp(this@SettingsActivity, 6), Ui.dp(this@SettingsActivity, 6))
+                    setMargins(
+                        Ui.dp(this@SettingsActivity, 6), Ui.dp(this@SettingsActivity, 6),
+                        Ui.dp(this@SettingsActivity, 6), Ui.dp(this@SettingsActivity, 6),
+                    )
                 }
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     setColor(color)
                     if (index == prefs.accentIndex) {
-                        setStroke(Ui.dp(this@SettingsActivity, 4), Ui.attrColor(this@SettingsActivity, android.R.attr.textColorPrimary))
+                        setStroke(
+                            Ui.dp(this@SettingsActivity, 4),
+                            Ui.attrColor(this@SettingsActivity, android.R.attr.textColorPrimary),
+                        )
                     }
                 }
                 setOnClickListener {
                     prefs.accentIndex = index
                     recreate()
                 }
-            }
-            grid.addView(swatch)
+            })
         }
         return grid
     }
@@ -180,7 +194,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         paint(value)
         row.addView(label)
-        val bar = SeekBar(this).apply {
+        row.addView(SeekBar(this).apply {
             this.max = max - min
             progress = value - min
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -192,8 +206,7 @@ class SettingsActivity : AppCompatActivity() {
                 override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
                 override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
             })
-        }
-        row.addView(bar)
+        })
         return row
     }
 }

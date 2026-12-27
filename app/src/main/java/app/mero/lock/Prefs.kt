@@ -37,6 +37,11 @@ class Prefs(context: Context) {
         get() = sp.getInt("accent", 0)
         set(value) = sp.edit().putInt("accent", value).apply()
 
+    /** Puts the app back to a fresh state, so nothing of ours survives in the phone. */
+    fun clearAll() {
+        sp.edit().clear().apply()
+    }
+
     /** 0 follows the system, 1 light, 2 dark, 3 AMOLED. */
     var themeMode: Int
         get() = sp.getInt("theme_mode", 0)

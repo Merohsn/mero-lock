@@ -24,8 +24,8 @@ class LockActivity : Activity() {
             finish()
             return
         }
-        // The administrator is not on yet, so the first tap has to explain itself.
-        startActivity(Locker.adminIntent(this))
+        // Accessibility is not on, so a tap cannot lock: say so instead of doing nothing.
+        startActivity(android.content.Intent(this, MainActivity::class.java))
         finish()
     }
 }

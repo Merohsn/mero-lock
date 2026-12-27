@@ -23,6 +23,13 @@ class LockAccessibilityService : AccessibilityService() {
             return runCatching { service.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) }.getOrDefault(false)
         }
 
+        /** Turns the service off again, so a reinstall or uninstall is never blocked by us. */
+        fun shutdown() {
+            val service = instance ?: return
+            runCatching { service.disableSelf() }
+            instance = null
+        }
+
         /** Whether he has switched the service on in the phone's accessibility settings. */
         fun isEnabled(context: Context): Boolean {
             val expected = ComponentName(context, LockAccessibilityService::class.java)

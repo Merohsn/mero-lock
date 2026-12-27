@@ -33,6 +33,7 @@
     <string name="tile_label">قفل</string>
     <string name="tile_ready">اضغط للقفل</string>
     <string name="tile_needs_admin">فعّل مسؤول الجهاز أولاً</string>
+    <string name="tile_needs_accessibility">فعّل إمكانية الوصول أولاً</string>
     <string name="widget_label">قفل</string>
     <string name="locking">القفل</string>
     <string name="require_auth">اطلب الفتح في كل مرة</string>
@@ -51,4 +52,9 @@
     <string name="path_accessibility">اللمسة تقفل الشاشة، وبصمة إصبعك تفتحها مرة أخرى.</string>
     <string name="path_admin">اللمسة تقفل الشاشة، لكن الهاتف سيطلب رقمك السري أو النقش وليس بصمة إصبعك. فعّل إمكانية الوصول لحل ذلك.</string>
     <string name="path_none">لا شيء يقفل بعد. فعّل إمكانية الوصول بالأسفل.</string>
+    <string name="samsung_steps">على سامسونج يخفي أندرويد المفتاح في البداية. افتح الإعدادات، التطبيقات، ميرو لوك، اضغط قائمة النقاط الثلاث أعلى اليمين، اضغط «السماح بالإعدادات المقيّدة»، ثم ارجع هنا وفعّل إمكانية الوصول.</string>
+    <string name="open_app_info">افتح معلومات تطبيق ميرو لوك</string>
+    <string name="turn_off_all">إيقاف كل شيء</string>
+    <string name="turn_off_all_why">يوقف الفقاعة، ويطفئ خدمة إمكانية الوصول، ويمسح كل ما حفظه التطبيق، فلا يقف أبدًا في طريق إلغاء التثبيت.</string>
+    <string name="turned_off">كل شيء متوقف. يمكنك إلغاء تثبيت ميرو لوك الآن.</string>
 </resources>

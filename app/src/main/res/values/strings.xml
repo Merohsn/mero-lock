@@ -33,6 +33,7 @@
     <string name="tile_label">Lock</string>
     <string name="tile_ready">Tap to lock</string>
     <string name="tile_needs_admin">Turn on the administrator first</string>
+    <string name="tile_needs_accessibility">Turn on accessibility first</string>
     <string name="widget_label">Lock</string>
     <string name="locking">Locking</string>
     <string name="require_auth">Require unlock every time</string>
@@ -51,4 +52,9 @@
     <string name="path_accessibility">A tap locks the screen, and your fingerprint opens it again.</string>
     <string name="path_admin">A tap locks the screen, but the phone will ask for your PIN or pattern, not your fingerprint. Turn on accessibility to fix that.</string>
     <string name="path_none">Nothing locks yet. Turn on accessibility below.</string>
+    <string name="samsung_steps">On Samsung, Android hides the switch at first. Open Settings, Apps, Mero Lock, tap the three-dot menu at the top right, tap "Allow restricted settings", then come back here and turn on accessibility.</string>
+    <string name="open_app_info">Open Mero Lock app info</string>
+    <string name="turn_off_all">Turn everything off</string>
+    <string name="turn_off_all_why">Stops the bubble, switches the accessibility service off and clears everything the app saved, so it never stands in the way of an uninstall.</string>
+    <string name="turned_off">Everything is off. Mero Lock can be uninstalled now.</string>
 </resources>

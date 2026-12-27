@@ -1,10 +1,7 @@
 package app.mero.lock
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
-import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -15,9 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 class MainActivity : AppCompatActivity() {
 
     private lateinit var status: TextView
-    private lateinit var adminButton: Button
     private lateinit var bubbleSwitch: Switch
-    private lateinit var overlayHint: TextView
     private lateinit var prefs: Prefs
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,17 +31,27 @@ class MainActivity : AppCompatActivity() {
         root.addView(Ui.body(this, getString(R.string.tagline)))
 
         status = Ui.body(this, "")
-        adminButton = Button(this)
-        val adminCard = Ui.column(this)
-        adminCard.addView(status)
-        adminCard.addView(adminButton)
-        root.addView(Ui.card(this, adminCard))
+        val statusCard = Ui.column(this)
+        statusCard.addView(status)
+        statusCard.addView(Ui.body(this, getString(R.string.samsung_steps)))
+        statusCard.addView(Button(this).apply {
+            text = getString(R.string.open_app_info)
+            setOnClickListener { startActivity(Locker.appInfoIntent(this@MainActivity)) }
+        })
+        statusCard.addView(Button(this).apply {
+            text = getString(R.string.open_accessibility)
+            setOnClickListener { startActivity(Locker.accessibilityIntent()) }
+        })
+        root.addView(Ui.card(this, statusCard))
 
-        val lockButton = Button(this).apply {
+        root.addView(Button(this).apply {
             text = getString(R.string.lock_now)
-            setOnClickListener { lockNow() }
-        }
-        root.addView(lockButton, LinearLayout.LayoutParams(
+            setOnClickListener {
+                if (!Locker.lock(this@MainActivity)) {
+                    status.text = getString(R.string.accessibility_off)
+                }
+            }
+        }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT,
         ).apply { topMargin = Ui.dp(this@MainActivity, 16) })
@@ -58,45 +63,14 @@ class MainActivity : AppCompatActivity() {
         }
         val bubbleCard = Ui.column(this)
         bubbleCard.addView(bubbleSwitch)
-        overlayHint = Ui.body(this, getString(R.string.overlay_needed))
-        bubbleCard.addView(overlayHint)
         root.addView(Ui.card(this, bubbleCard))
 
-        val pathCard = Ui.column(this)
-        pathCard.addView(Ui.body(this, getString(
-            when (Locker.path(this)) {
-                Locker.Path.ACCESSIBILITY -> R.string.path_accessibility
-                Locker.Path.ADMIN -> R.string.path_admin
-                else -> R.string.path_none
-            },
-        )))
-        pathCard.addView(Button(this).apply {
-            text = getString(R.string.open_accessibility)
-            setOnClickListener {
-                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            }
-        })
-        root.addView(Ui.card(this, pathCard))
-
-        if (!Locker.isDeviceSecure(this)) {
-            val secureCard = Ui.column(this)
-            secureCard.addView(Ui.body(this, getString(R.string.no_secure_lock)))
-            secureCard.addView(Button(this).apply {
-                text = getString(R.string.open_screen_lock)
-                setOnClickListener {
-                    startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
-                }
-            })
-            root.addView(Ui.card(this, secureCard))
-        }
-
-        val settingsButton = Button(this).apply {
+        root.addView(Button(this).apply {
             text = getString(R.string.settings)
             setOnClickListener {
                 startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
             }
-        }
-        root.addView(settingsButton, LinearLayout.LayoutParams(
+        }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT,
         ).apply { topMargin = Ui.dp(this@MainActivity, 16) })
@@ -104,36 +78,19 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        refresh()
-    }
-
-    private fun refresh() {
-        val admin = Locker.isAdminActive(this)
         status.text = getString(
-            if (admin) R.string.admin_on else R.string.admin_off,
+            if (Locker.isReady(this)) R.string.path_accessibility else R.string.path_none,
         )
-        adminButton.text = getString(if (admin) R.string.admin_manage else R.string.admin_enable)
-        adminButton.setOnClickListener {
-            if (admin) {
-                startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
-            } else {
-                startActivity(Locker.adminIntent(this))
-            }
-        }
-        val canOverlay = Settings.canDrawOverlays(this)
-        overlayHint.visibility = if (prefs.bubbleEnabled && !canOverlay) View.VISIBLE else View.GONE
-        overlayHint.setOnClickListener {
-            startActivity(
-                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
-            )
-        }
         bubbleSwitch.isChecked = prefs.bubbleEnabled
     }
 
     private fun setBubble(enabled: Boolean) {
-        if (enabled && !Settings.canDrawOverlays(this)) {
+        if (enabled && !android.provider.Settings.canDrawOverlays(this)) {
             startActivity(
-                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+                Intent(
+                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:$packageName"),
+                ),
             )
             prefs.bubbleEnabled = false
             bubbleSwitch.isChecked = false
@@ -141,12 +98,5 @@ class MainActivity : AppCompatActivity() {
         }
         prefs.bubbleEnabled = enabled
         BubbleService.setRunning(this, enabled)
-        refresh()
-    }
-
-    private fun lockNow() {
-        if (!Locker.lock(this)) {
-            startActivity(Locker.adminIntent(this))
-        }
     }
 }

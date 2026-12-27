@@ -1,43 +1,21 @@
 package app.mero.lock
 
-import android.app.admin.DevicePolicyManager
-import android.content.ComponentName
-import android.content.Context
 import android.app.KeyguardManager
+import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 
+/**
+ * Locking has one route: the accessibility service, which performs the same action the power button
+ * does. There is deliberately no device administrator here, so Mero Lock can never hold the app on
+ * the phone or stand between him and an uninstall.
+ */
 object Locker {
-    private fun dpm(context: Context): DevicePolicyManager =
-        context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
 
-    private fun component(context: Context): ComponentName =
-        ComponentName(context.applicationContext, LockAdminReceiver::class.java)
+    fun isReady(context: Context): Boolean = LockAccessibilityService.isEnabled(context)
 
-    fun isAdminActive(context: Context): Boolean =
-        runCatching { dpm(context).isAdminActive(component(context)) }.getOrDefault(false)
-
-    /** Which route a lock would take right now. */
-    enum class Path { ACCESSIBILITY, ADMIN, NONE }
-
-    fun path(context: Context): Path = when {
-        LockAccessibilityService.isEnabled(context) -> Path.ACCESSIBILITY
-        isAdminActive(context) -> Path.ADMIN
-        else -> Path.NONE
-    }
-
-    /**
-     * Locks the screen. Accessibility is the default route because it does exactly what the power
-     * button does, so his fingerprint keeps working. The administrator is only a fallback, and it is
-     * honest about the cost: the phone will ask for the PIN, not the fingerprint.
-     */
-    fun lock(context: Context): Boolean {
-        if (LockAccessibilityService.lockScreen()) return true
-        if (!isAdminActive(context)) return false
-        return runCatching {
-            dpm(context).lockNow()
-            true
-        }.getOrDefault(false)
-    }
+    /** Locks the screen. Returns false when accessibility is not on, so the caller can say so. */
+    fun lock(context: Context): Boolean = LockAccessibilityService.lockScreen()
 
     /** True when the phone has a PIN, pattern or password, which fingerprint unlock needs. */
     fun isDeviceSecure(context: Context): Boolean {
@@ -45,12 +23,12 @@ object Locker {
         return keyguard.isDeviceSecure
     }
 
-    /** The system screen where he grants the device administrator, in the system's own words. */
-    fun adminIntent(context: Context): Intent =
-        Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-            .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, component(context))
-            .putExtra(
-                DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                context.getString(R.string.admin_explanation),
-            )
+    fun accessibilityIntent(): Intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+
+    fun appInfoIntent(context: Context): Intent = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        android.net.Uri.parse("package:${context.packageName}"),
+    )
+
+    fun screenLockIntent(): Intent = Intent(Settings.ACTION_SECURITY_SETTINGS)
 }
