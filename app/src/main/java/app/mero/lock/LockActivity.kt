@@ -11,6 +11,15 @@ import android.os.Bundle
 class LockActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val prefs = Prefs(this)
+        if (!prefs.seenIntro) {
+            // First run: show the screen with the administrator state and the lock guidance once,
+            // so he is never left guessing why a tap did nothing.
+            prefs.seenIntro = true
+            startActivity(android.content.Intent(this, MainActivity::class.java))
+            finish()
+            return
+        }
         if (Locker.lock(this)) {
             finish()
             return

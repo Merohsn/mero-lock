@@ -34,4 +34,9 @@
     <string name="tile_ready">Tap to lock</string>
     <string name="tile_needs_admin">Turn on the administrator first</string>
     <string name="widget_label">Lock</string>
+    <string name="locking">Locking</string>
+    <string name="require_auth">Require unlock every time</string>
+    <string name="require_auth_hint">On: after Mero Lock locks the screen, the phone asks for your fingerprint or PIN. Off: the phone follows its own rules and may let you back in with a swipe.</string>
+    <string name="no_secure_lock">Fingerprint unlock needs a PIN, pattern or password on the phone first. Set one, then lock with Mero Lock and it will ask for it.</string>
+    <string name="open_screen_lock">Open screen lock settings</string>
 </resources>

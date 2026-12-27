@@ -34,4 +34,9 @@
     <string name="tile_ready">اضغط للقفل</string>
     <string name="tile_needs_admin">فعّل مسؤول الجهاز أولاً</string>
     <string name="widget_label">قفل</string>
+    <string name="locking">القفل</string>
+    <string name="require_auth">اطلب الفتح في كل مرة</string>
+    <string name="require_auth_hint">مفعّل: بعد أن يقفل ميرو لوك الشاشة، يطلب الهاتف بصمة إصبعك أو رقمك السري. متوقف: يتبع الهاتف قواعده وقد يسمح بالدخول بسحب الشاشة.</string>
+    <string name="no_secure_lock">فتح الشاشة بالبصمة يحتاج أولاً رقمًا سريًا أو نقشًا أو كلمة مرور على الهاتف. اضبط واحدًا، ثم اقفل بميرو لوك وسيطلبه.</string>
+    <string name="open_screen_lock">افتح إعدادات قفل الشاشة</string>
 </resources>

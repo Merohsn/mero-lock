@@ -62,6 +62,18 @@ class MainActivity : AppCompatActivity() {
         bubbleCard.addView(overlayHint)
         root.addView(Ui.card(this, bubbleCard))
 
+        if (!Locker.isDeviceSecure(this)) {
+            val secureCard = Ui.column(this)
+            secureCard.addView(Ui.body(this, getString(R.string.no_secure_lock)))
+            secureCard.addView(Button(this).apply {
+                text = getString(R.string.open_screen_lock)
+                setOnClickListener {
+                    startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+                }
+            })
+            root.addView(Ui.card(this, secureCard))
+        }
+
         val settingsButton = Button(this).apply {
             text = getString(R.string.settings)
             setOnClickListener {

@@ -65,6 +65,27 @@ class SettingsActivity : AppCompatActivity() {
         root.addView(Ui.heading(this, getString(R.string.accent)))
         root.addView(accentGrid())
 
+        root.addView(Ui.heading(this, getString(R.string.locking)))
+        val lockCard = Ui.column(this)
+        val requireAuth = Switch(this).apply {
+            text = getString(R.string.require_auth)
+            setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
+            isChecked = prefs.requireAuth
+            setOnCheckedChangeListener { _, checked -> prefs.requireAuth = checked }
+        }
+        lockCard.addView(requireAuth)
+        lockCard.addView(Ui.body(this, getString(R.string.require_auth_hint)))
+        if (!Locker.isDeviceSecure(this)) {
+            lockCard.addView(Ui.body(this, getString(R.string.no_secure_lock)))
+            lockCard.addView(android.widget.Button(this).apply {
+                text = getString(R.string.open_screen_lock)
+                setOnClickListener {
+                    startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
+                }
+            })
+        }
+        root.addView(Ui.card(this, lockCard))
+
         root.addView(Ui.heading(this, getString(R.string.bubble)))
         val bubbleSwitch = Switch(this).apply {
             text = getString(R.string.bubble_switch)

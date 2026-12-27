@@ -23,6 +23,16 @@ class Prefs(context: Context) {
         get() = sp.getInt("confirm_delay", 0)
         set(value) = sp.edit().putInt("confirm_delay", value).apply()
 
+    /** On by default: every lock asks for the fingerprint or PIN again. */
+    var requireAuth: Boolean
+        get() = sp.getBoolean("require_auth", true)
+        set(value) = sp.edit().putBoolean("require_auth", value).apply()
+
+    /** Set once the app has shown its first-run guidance. */
+    var seenIntro: Boolean
+        get() = sp.getBoolean("seen_intro", false)
+        set(value) = sp.edit().putBoolean("seen_intro", value).apply()
+
     var accentIndex: Int
         get() = sp.getInt("accent", 0)
         set(value) = sp.edit().putInt("accent", value).apply()
