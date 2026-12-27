@@ -39,4 +39,16 @@
     <string name="require_auth_hint">مفعّل: بعد أن يقفل ميرو لوك الشاشة، يطلب الهاتف بصمة إصبعك أو رقمك السري. متوقف: يتبع الهاتف قواعده وقد يسمح بالدخول بسحب الشاشة.</string>
     <string name="no_secure_lock">فتح الشاشة بالبصمة يحتاج أولاً رقمًا سريًا أو نقشًا أو كلمة مرور على الهاتف. اضبط واحدًا، ثم اقفل بميرو لوك وسيطلبه.</string>
     <string name="open_screen_lock">افتح إعدادات قفل الشاشة</string>
+    <string name="accessibility_label">ميرو لوك</string>
+    <string name="accessibility_description">يطفئ الشاشة عند الضغط على أيقونة القفل أو الفقاعة أو الودجت أو المربع. لا يقرأ شيئًا على الشاشة ولا يفعل غيره.</string>
+    <string name="accessibility_on">إمكانية الوصول: مفعّلة. القفل يعمل وبصمة إصبعك تعمل بعدها.</string>
+    <string name="accessibility_off">إمكانية الوصول: متوقفة. القفل لا يعمل بعد.</string>
+    <string name="accessibility_why">يقفل ميرو لوك الشاشة بنفس طريقة زر الطاقة، عن طريق إمكانية الوصول. لهذا تظل بصمة إصبعك تفتح الهاتف بعدها.</string>
+    <string name="open_accessibility">افتح إعدادات إمكانية الوصول</string>
+    <string name="admin_fallback_on">مسؤول الجهاز: مفعّل، كبديل فقط</string>
+    <string name="admin_fallback_off">مسؤول الجهاز: متوقف</string>
+    <string name="admin_fallback_why">إذا كانت إمكانية الوصول متوقفة، يستطيع مسؤول الجهاز قفل الشاشة، لكن أندرويد سيطلب رقمك السري أو النقش بدل بصمة إصبعك.</string>
+    <string name="path_accessibility">اللمسة تقفل الشاشة، وبصمة إصبعك تفتحها مرة أخرى.</string>
+    <string name="path_admin">اللمسة تقفل الشاشة، لكن الهاتف سيطلب رقمك السري أو النقش وليس بصمة إصبعك. فعّل إمكانية الوصول لحل ذلك.</string>
+    <string name="path_none">لا شيء يقفل بعد. فعّل إمكانية الوصول بالأسفل.</string>
 </resources>

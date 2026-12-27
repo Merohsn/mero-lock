@@ -16,22 +16,25 @@ object Locker {
     fun isAdminActive(context: Context): Boolean =
         runCatching { dpm(context).isAdminActive(component(context)) }.getOrDefault(false)
 
+    /** Which route a lock would take right now. */
+    enum class Path { ACCESSIBILITY, ADMIN, NONE }
+
+    fun path(context: Context): Path = when {
+        LockAccessibilityService.isEnabled(context) -> Path.ACCESSIBILITY
+        isAdminActive(context) -> Path.ADMIN
+        else -> Path.NONE
+    }
+
     /**
-     * Locks the screen through the device administrator. Returns false when the admin is not on.
-     *
-     * With "require unlock every time" on, the strong-auth timeout is set to zero first, which tells
-     * the phone to stop trusting Smart Lock and any earlier authentication the moment it locks, so
-     * coming back in asks for the fingerprint or PIN instead of a swipe.
+     * Locks the screen. Accessibility is the default route because it does exactly what the power
+     * button does, so his fingerprint keeps working. The administrator is only a fallback, and it is
+     * honest about the cost: the phone will ask for the PIN, not the fingerprint.
      */
     fun lock(context: Context): Boolean {
+        if (LockAccessibilityService.lockScreen()) return true
         if (!isAdminActive(context)) return false
-        val requireAuth = Prefs(context).requireAuth
         return runCatching {
-            val manager = dpm(context)
-            if (requireAuth) {
-                manager.setRequiredStrongAuthTimeout(component(context), 0L)
-            }
-            manager.lockNow()
+            dpm(context).lockNow()
             true
         }.getOrDefault(false)
     }

@@ -39,4 +39,16 @@
     <string name="require_auth_hint">On: after Mero Lock locks the screen, the phone asks for your fingerprint or PIN. Off: the phone follows its own rules and may let you back in with a swipe.</string>
     <string name="no_secure_lock">Fingerprint unlock needs a PIN, pattern or password on the phone first. Set one, then lock with Mero Lock and it will ask for it.</string>
     <string name="open_screen_lock">Open screen lock settings</string>
+    <string name="accessibility_label">Mero Lock</string>
+    <string name="accessibility_description">Turns the screen off when you tap the lock icon, the bubble, the widget or the tile. It reads nothing on screen and does nothing else.</string>
+    <string name="accessibility_on">Accessibility: on. Locking works and your fingerprint keeps working.</string>
+    <string name="accessibility_off">Accessibility: off. Locking does not work yet.</string>
+    <string name="accessibility_why">Mero Lock locks the screen the same way the power button does, through accessibility. That is why your fingerprint still opens the phone afterwards.</string>
+    <string name="open_accessibility">Open accessibility settings</string>
+    <string name="admin_fallback_on">Device administrator: on, as a fallback only</string>
+    <string name="admin_fallback_off">Device administrator: off</string>
+    <string name="admin_fallback_why">If accessibility is off, the administrator can still lock the screen, but Android then asks for your PIN or pattern instead of your fingerprint.</string>
+    <string name="path_accessibility">A tap locks the screen, and your fingerprint opens it again.</string>
+    <string name="path_admin">A tap locks the screen, but the phone will ask for your PIN or pattern, not your fingerprint. Turn on accessibility to fix that.</string>
+    <string name="path_none">Nothing locks yet. Turn on accessibility below.</string>
 </resources>

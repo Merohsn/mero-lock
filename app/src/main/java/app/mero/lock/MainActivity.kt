@@ -62,6 +62,22 @@ class MainActivity : AppCompatActivity() {
         bubbleCard.addView(overlayHint)
         root.addView(Ui.card(this, bubbleCard))
 
+        val pathCard = Ui.column(this)
+        pathCard.addView(Ui.body(this, getString(
+            when (Locker.path(this)) {
+                Locker.Path.ACCESSIBILITY -> R.string.path_accessibility
+                Locker.Path.ADMIN -> R.string.path_admin
+                else -> R.string.path_none
+            },
+        )))
+        pathCard.addView(Button(this).apply {
+            text = getString(R.string.open_accessibility)
+            setOnClickListener {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+        })
+        root.addView(Ui.card(this, pathCard))
+
         if (!Locker.isDeviceSecure(this)) {
             val secureCard = Ui.column(this)
             secureCard.addView(Ui.body(this, getString(R.string.no_secure_lock)))

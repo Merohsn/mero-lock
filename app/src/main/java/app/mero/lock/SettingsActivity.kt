@@ -67,24 +67,35 @@ class SettingsActivity : AppCompatActivity() {
 
         root.addView(Ui.heading(this, getString(R.string.locking)))
         val lockCard = Ui.column(this)
-        val requireAuth = Switch(this).apply {
-            text = getString(R.string.require_auth)
-            setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
-            isChecked = prefs.requireAuth
-            setOnCheckedChangeListener { _, checked -> prefs.requireAuth = checked }
-        }
-        lockCard.addView(requireAuth)
-        lockCard.addView(Ui.body(this, getString(R.string.require_auth_hint)))
-        if (!Locker.isDeviceSecure(this)) {
-            lockCard.addView(Ui.body(this, getString(R.string.no_secure_lock)))
-            lockCard.addView(android.widget.Button(this).apply {
-                text = getString(R.string.open_screen_lock)
-                setOnClickListener {
-                    startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
-                }
-            })
-        }
+        val accessibilityOn = LockAccessibilityService.isEnabled(this)
+        lockCard.addView(Ui.body(this, getString(
+            if (accessibilityOn) R.string.accessibility_on else R.string.accessibility_off,
+        )))
+        lockCard.addView(Ui.body(this, getString(R.string.accessibility_why)))
+        lockCard.addView(android.widget.Button(this).apply {
+            text = getString(R.string.open_accessibility)
+            setOnClickListener {
+                startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+        })
         root.addView(Ui.card(this, lockCard))
+
+        val adminCard = Ui.column(this)
+        adminCard.addView(Ui.body(this, getString(
+            if (Locker.isAdminActive(this)) R.string.admin_fallback_on else R.string.admin_fallback_off,
+        )))
+        adminCard.addView(Ui.body(this, getString(R.string.admin_fallback_why)))
+        adminCard.addView(android.widget.Button(this).apply {
+            text = getString(if (Locker.isAdminActive(this)) R.string.admin_manage else R.string.admin_enable)
+            setOnClickListener {
+                if (Locker.isAdminActive(this@SettingsActivity)) {
+                    startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
+                } else {
+                    startActivity(Locker.adminIntent(this@SettingsActivity))
+                }
+            }
+        })
+        root.addView(Ui.card(this, adminCard))
 
         root.addView(Ui.heading(this, getString(R.string.bubble)))
         val bubbleSwitch = Switch(this).apply {
