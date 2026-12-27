@@ -106,10 +106,17 @@ class BubbleService : Service() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
+        val settings = PendingIntent.getActivity(
+            this,
+            1,
+            Intent(this, SettingsActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_lock_tile)
             .setContentTitle(getString(R.string.bubble_running))
             .setContentIntent(open)
+            .addAction(0, getString(R.string.settings), settings)
             .setOngoing(true)
             .build()
     }
