@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ميرو لوك</string>
+    <string name="tagline">لمسة واحدة وتقفل الشاشة.</string>
+    <string name="lock_now">اقفل الآن</string>
+    <string name="admin_on">مسؤول الجهاز: مفعّل</string>
+    <string name="admin_off">مسؤول الجهاز: متوقف</string>
+    <string name="admin_enable">تفعيل مسؤول الجهاز</string>
+    <string name="admin_manage">إدارة مسؤول الجهاز</string>
+    <string name="admin_explanation">يستخدم ميرو لوك مسؤول الجهاز لقفل الشاشة فقط عندما تطلب ذلك. لا يستطيع محو الهاتف ولا تغيير كلمة المرور ولا قراءة أي شيء.</string>
+    <string name="bubble_switch">الفقاعة العائمة</string>
+    <string name="overlay_needed">اضغط هنا للسماح لميرو لوك بالرسم فوق التطبيقات الأخرى. الفقاعة تحتاج هذا الإذن لتبقى على الشاشة.</string>
+    <string name="bubble_channel">الفقاعة العائمة</string>
+    <string name="bubble_running">فقاعة القفل تعمل</string>
+    <string name="settings">الإعدادات</string>
+    <string name="theme">المظهر</string>
+    <string name="theme_system">حسب الهاتف</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_amoled">أسود أموليد</string>
+    <string name="accent">لون التمييز</string>
+    <string name="bubble">الفقاعة العائمة</string>
+    <string name="bubble_size">حجم الفقاعة</string>
+    <string name="bubble_size_value">الحجم: %1$d</string>
+    <string name="bubble_opacity">شفافية الفقاعة</string>
+    <string name="bubble_opacity_value">الشفافية: %1$d%%</string>
+    <string name="bubble_confirm">تأخير التأكيد</string>
+    <string name="bubble_confirm_value">التأخير: %1$d مللي ثانية</string>
+    <string name="about">عن التطبيق</string>
+    <string name="developer">عمرو حسن</string>
+    <string name="contact_email">amrhassan23@yahoo.com</string>
+    <string name="contact_handle">@AmrHassanESL</string>
+    <string name="tile_label">قفل</string>
+    <string name="tile_ready">اضغط للقفل</string>
+    <string name="tile_needs_admin">فعّل مسؤول الجهاز أولاً</string>
+    <string name="widget_label">قفل</string>
+</resources>
