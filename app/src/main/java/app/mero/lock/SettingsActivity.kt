@@ -86,7 +86,7 @@ class SettingsActivity : AppCompatActivity() {
         )))
         adminCard.addView(Ui.body(this, getString(R.string.admin_fallback_why)))
         adminCard.addView(android.widget.Button(this).apply {
-            text = getString(if (Locker.isAdminActive(this)) R.string.admin_manage else R.string.admin_enable)
+            text = getString(if (Locker.isAdminActive(this@SettingsActivity)) R.string.admin_manage else R.string.admin_enable)
             setOnClickListener {
                 if (Locker.isAdminActive(this@SettingsActivity)) {
                     startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
